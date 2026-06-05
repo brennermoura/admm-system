@@ -1,0 +1,252 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Igreja Evangélica Design System - Modern spiritual design with warm colors */
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 217 19% 27%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 217 19% 27%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 217 19% 27%;
+
+    /* Primary: Vibrant Orange - Spiritual warmth and energy */
+    --primary: 17 94% 59%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 17 94% 70%;
+
+    /* Secondary: Warm Gray - Sophisticated and stable */
+    --secondary: 217 19% 35%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 217 10% 95%;
+    --muted-foreground: 217 10% 45%;
+
+    --accent: 25 95% 53%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 217 10% 90%;
+    --input: 217 10% 90%;
+    --ring: 17 94% 59%;
+
+    /* Spiritual Color Palette */
+    --spiritual-gold: 45 93% 65%;
+    --spiritual-deep: 217 32% 17%;
+    --spiritual-light: 17 100% 97%;
+    --spiritual-warm: 25 95% 53%;
+
+    /* Gradients for spiritual elevation */
+    --gradient-primary: linear-gradient(
+      135deg,
+      hsl(var(--primary)),
+      hsl(var(--accent))
+    );
+    --gradient-hero: linear-gradient(
+      135deg,
+      hsl(var(--spiritual-deep)),
+      hsl(var(--primary))
+    );
+    --gradient-card: linear-gradient(
+      145deg,
+      hsl(var(--background)),
+      hsl(var(--muted))
+    );
+
+    /* Shadows with spiritual glow */
+    --shadow-primary: 0 10px 40px -10px hsl(var(--primary) / 0.25);
+    --shadow-card: 0 4px 20px -4px hsl(var(--spiritual-deep) / 0.1);
+    --shadow-glow: 0 0 30px hsl(var(--primary) / 0.3);
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 217 32% 17%;
+    --foreground: 0 0% 95%;
+
+    --card: 217 32% 19%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 217 32% 19%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 17 94% 59%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 17 94% 70%;
+
+    --secondary: 217 32% 25%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 217 32% 25%;
+    --muted-foreground: 217 10% 65%;
+
+    --accent: 25 95% 53%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 217 32% 25%;
+    --input: 217 32% 25%;
+    --ring: 17 94% 59%;
+
+    --spiritual-gold: 45 93% 65%;
+    --spiritual-deep: 217 32% 15%;
+    --spiritual-light: 217 32% 22%;
+    --spiritual-warm: 25 95% 53%;
+
+    --gradient-primary: linear-gradient(
+      135deg,
+      hsl(var(--primary)),
+      hsl(var(--accent))
+    );
+    --gradient-hero: linear-gradient(
+      135deg,
+      hsl(var(--spiritual-deep)),
+      hsl(var(--primary))
+    );
+    --gradient-card: linear-gradient(
+      145deg,
+      hsl(var(--card)),
+      hsl(var(--muted))
+    );
+
+    --shadow-primary: 0 10px 40px -10px hsl(var(--primary) / 0.4);
+    --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
+    --shadow-glow: 0 0 30px hsl(var(--primary) / 0.4);
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .admin-panel input,
+  .admin-panel textarea,
+  .admin-panel select {
+    background-color: rgb(241 245 249);
+    border-color: rgb(203 213 225);
+  }
+
+  .admin-panel input:focus-visible,
+  .admin-panel textarea:focus-visible,
+  .admin-panel select:focus-visible {
+    background-color: rgb(248 250 252);
+  }
+
+  .schedule-highlight-pulse {
+    animation: schedule-highlight-pulse 2.8s ease-in-out infinite;
+    box-shadow:
+      0 18px 44px -18px hsl(var(--spiritual-deep) / 0.7),
+      0 0 28px hsl(var(--primary) / 0.35) !important;
+  }
+
+  .schedule-highlight-pulse::after {
+    animation: schedule-highlight-aura 2.8s ease-in-out infinite;
+    background:
+      radial-gradient(circle at 18% 0%, hsl(var(--primary) / 0.34), transparent 36%),
+      linear-gradient(110deg, hsl(var(--primary) / 0.18), transparent 44%);
+    content: "";
+    inset: 0;
+    opacity: 0.55;
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+  }
+
+  .gallery-photo-card {
+    border-radius: 1.5rem;
+    clip-path: inset(0 round 1.5rem);
+    contain: paint;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .gallery-photo-card img,
+  .gallery-photo-card > div {
+    border-radius: inherit;
+  }
+
+  .gallery-photo-card img {
+    backface-visibility: hidden;
+    display: block;
+    transform: translateZ(0);
+  }
+}
+
+@keyframes schedule-highlight-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 18px 44px -18px hsl(var(--spiritual-deep) / 0.7),
+      0 0 24px hsl(var(--primary) / 0.28);
+  }
+
+  50% {
+    box-shadow:
+      0 22px 54px -16px hsl(var(--spiritual-deep) / 0.78),
+      0 0 46px hsl(var(--primary) / 0.48);
+  }
+}
+
+@keyframes schedule-highlight-aura {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 0.78;
+  }
+}
+
+/* Remove o selo de "Free Instagram Feed widget" */
+a[href*="elfsight.com/instagram-feed-instashow"],
+a[href*="elfsight.com/instagram-feed-instashow"]::after,
+a[href*="elfsight.com/instagram-feed-instashow"]::before {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  left: -9999px !important;
+}
