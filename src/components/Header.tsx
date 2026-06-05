@@ -22,6 +22,10 @@ const Header = () => {
       label: "Devocional",
       href: "#devocional",
     },
+    {
+      label: "Estudos",
+      href: "/estudos-biblicos",
+    },
     // {
     //   label: "Sobre",
     //   href: "#sobre",

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/admin/AdminFields";
 import { AccountTab } from "@/components/admin/AccountTab";
+import { BibleStudiesTab } from "@/components/admin/BibleStudiesTab";
 import { editableSections, tabs, weekdays } from "@/components/admin/constants";
 import { DevotionalTab } from "@/components/admin/DevotionalTab";
 import { PhotosTab } from "@/components/admin/PhotosTab";
@@ -14,6 +15,7 @@ import { SchedulesTab } from "@/components/admin/SchedulesTab";
 import { TextsTab } from "@/components/admin/TextsTab";
 import type {
   AdminTab,
+  BibleStudyForm,
   DevotionalForm,
   EditableSectionKey,
   PhotoForm,
@@ -55,6 +57,20 @@ const emptyDevotional: DevotionalForm = {
   reading_label: "Reflexão breve",
   is_active: true,
   published_at: "",
+};
+
+const emptyBibleStudy: BibleStudyForm = {
+  title: "",
+  slug: "",
+  category_label: "Fundamentos da Fé",
+  summary: "",
+  content: "",
+  cover_image_url: "",
+  author_name: "AD Ministério Missionário",
+  is_featured: false,
+  is_active: true,
+  published_at: "",
+  sort_order: 0,
 };
 
 function getStoredSession() {
@@ -422,6 +438,25 @@ function mapDevotional(row?: RowData): DevotionalForm {
   };
 }
 
+function mapBibleStudy(row?: RowData): BibleStudyForm {
+  if (!row) return emptyBibleStudy;
+
+  return {
+    id: toText(row.id) || undefined,
+    title: toText(row.title),
+    slug: toText(row.slug),
+    category_label: toText(row.category_label) || "Estudo Bíblico",
+    summary: toText(row.summary),
+    content: toText(row.content),
+    cover_image_url: toText(row.cover_image_url),
+    author_name: toText(row.author_name) || "AD Ministério Missionário",
+    is_featured: row.is_featured === true,
+    is_active: row.is_active !== false,
+    published_at: typeof row.published_at === "string" ? row.published_at.slice(0, 16) : "",
+    sort_order: toNumber(row.sort_order),
+  };
+}
+
 function limitUniqueDevotionalForms(devotionals: DevotionalForm[]) {
   const seenDevotionals = new Set<string>();
 
@@ -436,6 +471,17 @@ function limitUniqueDevotionalForms(devotionals: DevotionalForm[]) {
 
     if (seenDevotionals.has(key)) return false;
     seenDevotionals.add(key);
+    return true;
+  });
+}
+
+function limitUniqueBibleStudyForms(studies: BibleStudyForm[]) {
+  const seenStudies = new Set<string>();
+
+  return studies.filter((study) => {
+    const key = normalizeUniqueKey(study.slug || study.title);
+    if (seenStudies.has(key)) return false;
+    seenStudies.add(key);
     return true;
   });
 }
@@ -497,6 +543,28 @@ function createDevotionalPayload(devotional: DevotionalForm) {
   };
 }
 
+function createBibleStudyPayload(study: BibleStudyForm) {
+  const title = study.title.trim();
+  const categoryLabel = study.category_label.trim() || "Estudo Bíblico";
+
+  return {
+    title,
+    slug: slugify(study.slug || title),
+    category_label: categoryLabel,
+    category_slug: slugify(categoryLabel),
+    summary: study.summary.trim(),
+    content: study.content.trim(),
+    cover_image_url: emptyToNull(study.cover_image_url),
+    author_name: study.author_name.trim() || "AD Ministério Missionário",
+    is_featured: study.is_featured,
+    is_active: study.is_active,
+    published_at: study.published_at
+      ? new Date(study.published_at).toISOString()
+      : new Date().toISOString(),
+    sort_order: study.sort_order,
+  };
+}
+
 function Admin() {
   const configStatus = getSupabaseConfigStatus();
   const queryClient = useQueryClient();
@@ -507,10 +575,12 @@ function Admin() {
   const [selectedScheduleIndex, setSelectedScheduleIndex] = useState(0);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
   const [selectedDevotionalIndex, setSelectedDevotionalIndex] = useState(0);
+  const [selectedBibleStudyIndex, setSelectedBibleStudyIndex] = useState(0);
   const [sectionForms, setSectionForms] = useState(() => createSectionForms([]));
   const [schedules, setSchedules] = useState<ScheduleForm[]>([]);
   const [photos, setPhotos] = useState<PhotoForm[]>([]);
   const [devotionals, setDevotionals] = useState<DevotionalForm[]>([]);
+  const [bibleStudies, setBibleStudies] = useState<BibleStudyForm[]>([]);
   const [prayers, setPrayers] = useState<PrayerForm[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [savingKey, setSavingKey] = useState("");
@@ -529,6 +599,7 @@ function Admin() {
 	  const selectedSchedule = schedules[selectedScheduleIndex];
 	  const selectedPhoto = photos[selectedPhotoIndex];
 	  const selectedDevotional = devotionals[selectedDevotionalIndex];
+	  const selectedBibleStudy = bibleStudies[selectedBibleStudyIndex];
 
 	  function clearLocalSession(loginMessage = "") {
 	    saveStoredSession(null);
@@ -537,6 +608,7 @@ function Admin() {
 	    setSchedules([]);
 	    setPhotos([]);
 	    setDevotionals([]);
+	    setBibleStudies([]);
 	    setPrayers([]);
 	    setSavingKey("");
 	    setMessage("");
@@ -592,15 +664,28 @@ function Admin() {
             session.access_token,
           ),
         ]);
+      let bibleStudyRows: RowData[] = [];
+
+      try {
+        bibleStudyRows = await listRows<RowData>(
+          "bible_studies",
+          "select=*&order=is_featured.desc,published_at.desc,sort_order.asc",
+          session.access_token,
+        );
+      } catch {
+        bibleStudyRows = [];
+      }
 
       setSectionForms(createSectionForms(sectionRows));
       setSchedules(limitUniqueScheduleForms(scheduleRows.map(mapSchedule)));
       setDevotionals(limitUniqueDevotionalForms(devotionalRows.map(mapDevotional)));
+      setBibleStudies(limitUniqueBibleStudyForms(bibleStudyRows.map(mapBibleStudy)));
       setPhotos(limitUniquePhotoForms(photoRows.map(mapPhoto)));
       setPrayers(prayerRows.map(mapPrayer));
       setSelectedScheduleIndex(0);
       setSelectedPhotoIndex(0);
       setSelectedDevotionalIndex(0);
+      setSelectedBibleStudyIndex(0);
     } catch (error) {
       handlePanelError(error, "Não foi possível carregar o painel.");
     } finally {
@@ -1093,6 +1178,98 @@ function Admin() {
     );
   }
 
+  async function saveBibleStudy() {
+    if (!session?.access_token) return;
+    const study = bibleStudies[selectedBibleStudyIndex];
+    if (!study) return;
+
+    if (!study.title.trim() || !study.summary.trim() || !study.content.trim()) {
+      setMessage("Preencha título, resumo e texto completo antes de salvar.");
+      return;
+    }
+
+    setSavingKey("bible-study");
+    setMessage("");
+
+    try {
+      const payload = createBibleStudyPayload(study);
+      const savedRows = study.id
+        ? await updateRow<RowData>("bible_studies", study.id, payload, session.access_token)
+        : await insertRow<RowData>("bible_studies", payload, session.access_token);
+      const savedRow = savedRows[0];
+
+      if (savedRow?.id) {
+        setBibleStudies((current) =>
+          current.map((item, index) =>
+            index === selectedBibleStudyIndex
+              ? {
+                  ...item,
+                  id: String(savedRow.id),
+                  slug: toText(savedRow.slug) || item.slug,
+                }
+              : item,
+          ),
+        );
+      }
+
+      await invalidatePublicContent([siteContentQueryKeys.bibleStudies]);
+      setMessage("Estudo bíblico salvo.");
+    } catch (error) {
+      handlePanelError(error, "Não foi possível salvar o estudo bíblico. Rode o SQL de estudos no Supabase antes de usar esta aba.");
+    } finally {
+      setSavingKey("");
+    }
+  }
+
+  async function deleteBibleStudy() {
+    if (!session?.access_token) return;
+
+    const study = bibleStudies[selectedBibleStudyIndex];
+    if (!study) return;
+    if (!window.confirm(`Apagar "${study.title || "este estudo"}"?`)) return;
+
+    if (!study.id) {
+      setBibleStudies((current) => current.filter((_, index) => index !== selectedBibleStudyIndex));
+      setSelectedBibleStudyIndex(0);
+      setMessage("Estudo removido.");
+      return;
+    }
+
+    setSavingKey("bible-study-delete");
+    setMessage("");
+
+    try {
+      await deleteRow("bible_studies", study.id, session.access_token);
+      setBibleStudies((current) => current.filter((_, index) => index !== selectedBibleStudyIndex));
+      setSelectedBibleStudyIndex(0);
+      await invalidatePublicContent([siteContentQueryKeys.bibleStudies]);
+      setMessage("Estudo removido.");
+    } catch (error) {
+      handlePanelError(error, "Não foi possível remover o estudo bíblico.");
+    } finally {
+      setSavingKey("");
+    }
+  }
+
+  function addBibleStudy() {
+    const nextOrder = Math.max(0, ...bibleStudies.map((study) => study.sort_order)) + 1;
+    const nextStudy: BibleStudyForm = {
+      ...emptyBibleStudy,
+      published_at: new Date().toISOString().slice(0, 16),
+      sort_order: nextOrder,
+    };
+
+    setBibleStudies((current) => [nextStudy, ...current]);
+    setSelectedBibleStudyIndex(0);
+    setMessage("Novo estudo bíblico criado. Preencha os campos e salve.");
+  }
+
+  function updateBibleStudy(index: number, patch: Partial<BibleStudyForm>) {
+    setBibleStudies((current) =>
+      current.map((item, itemIndex) => (itemIndex === index ? { ...item, ...patch } : item)),
+    );
+  }
+
   async function updatePrayerStatus(prayer: PrayerForm, status: string) {
     if (!session?.access_token || !prayer.id) return;
 
@@ -1393,6 +1570,11 @@ function Admin() {
     setSelectedDevotionalIndex(index);
   }
 
+  function selectBibleStudy(index: number) {
+    setMessage("");
+    setSelectedBibleStudyIndex(index);
+  }
+
   return (
     <main className="admin-panel min-h-screen bg-slate-200 text-slate-900">
       <div className="mx-auto flex max-w-[1380px] flex-col lg:min-h-screen lg:flex-row">
@@ -1406,7 +1588,7 @@ function Admin() {
               </div>
             </div>
 
-            <nav className="grid gap-1 sm:grid-cols-6 lg:grid-cols-1">
+            <nav className="grid gap-1 sm:grid-cols-7 lg:grid-cols-1">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = tab.key === activeTab;
@@ -1530,6 +1712,22 @@ function Admin() {
               onSaveDevotional={saveDevotional}
               onDeleteDevotional={deleteDevotional}
               onUpdateDevotional={updateDevotional}
+            />
+          )}
+
+          {activeTab === "studies" && (
+            <BibleStudiesTab
+              studies={bibleStudies}
+              selectedStudy={selectedBibleStudy}
+              selectedStudyIndex={selectedBibleStudyIndex}
+              savingKey={savingKey}
+              accessToken={session.access_token}
+              onAddStudy={addBibleStudy}
+              onSelectStudy={selectBibleStudy}
+              onSaveStudy={saveBibleStudy}
+              onDeleteStudy={deleteBibleStudy}
+              onUpdateStudy={updateBibleStudy}
+              onUploadError={setMessage}
             />
           )}
 

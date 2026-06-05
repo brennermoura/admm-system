@@ -50,6 +50,24 @@ create table if not exists public.devotionals (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.bible_studies (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  slug text not null unique,
+  category_label text not null default 'Estudo Bíblico',
+  category_slug text not null default 'estudo-biblico',
+  summary text not null,
+  content text not null,
+  cover_image_url text,
+  author_name text default 'AD Ministério Missionário',
+  is_featured boolean not null default false,
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  published_at timestamptz default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.gallery_photos (
   id uuid primary key default gen_random_uuid(),
   image_url text not null,
@@ -114,6 +132,11 @@ create trigger set_devotionals_updated_at
 before update on public.devotionals
 for each row execute function public.set_updated_at();
 
+drop trigger if exists set_bible_studies_updated_at on public.bible_studies;
+create trigger set_bible_studies_updated_at
+before update on public.bible_studies
+for each row execute function public.set_updated_at();
+
 drop trigger if exists set_gallery_photos_updated_at on public.gallery_photos;
 create trigger set_gallery_photos_updated_at
 before update on public.gallery_photos
@@ -127,6 +150,8 @@ for each row execute function public.set_updated_at();
 create index if not exists idx_site_sections_active_order on public.site_sections (is_active, sort_order);
 create index if not exists idx_service_schedules_active_order on public.service_schedules (is_active, sort_order);
 create index if not exists idx_devotionals_active_published on public.devotionals (is_active, published_at desc);
+create index if not exists idx_bible_studies_active_published on public.bible_studies (is_active, is_featured desc, published_at desc);
+create index if not exists idx_bible_studies_category on public.bible_studies (category_slug, is_active, published_at desc);
 create index if not exists idx_gallery_photos_active_order on public.gallery_photos (is_active, sort_order);
 create index if not exists idx_prayer_requests_created_at on public.prayer_requests (created_at desc);
 
@@ -206,6 +231,7 @@ on public.gallery_photos (image_url);
 alter table public.site_sections enable row level security;
 alter table public.service_schedules enable row level security;
 alter table public.devotionals enable row level security;
+alter table public.bible_studies enable row level security;
 alter table public.gallery_photos enable row level security;
 alter table public.prayer_requests enable row level security;
 
@@ -248,6 +274,19 @@ to authenticated
 using (public.is_admin())
 with check (public.is_admin());
 
+drop policy if exists "Public can read active bible studies" on public.bible_studies;
+create policy "Public can read active bible studies"
+on public.bible_studies for select
+to anon, authenticated
+using (is_active = true or auth.role() = 'authenticated');
+
+drop policy if exists "Authenticated can manage bible studies" on public.bible_studies;
+create policy "Authenticated can manage bible studies"
+on public.bible_studies for all
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
 drop policy if exists "Public can read active gallery photos" on public.gallery_photos;
 create policy "Public can read active gallery photos"
 on public.gallery_photos for select
@@ -284,8 +323,9 @@ values
   ('events', 'Fique por dentro', 'Programação e Eventos', 'Participe dos nossos cultos, eventos e atividades. Há sempre algo especial acontecendo na nossa igreja para você e sua família.', null, null, 2, true, null),
   ('gallery', 'Nossos momentos', 'Galeria de Fotos', 'Reviva os momentos especiais da nossa comunidade. Nossas fotos contam a história de vidas transformadas e de uma igreja que cresce em amor e unidade.', null, null, 3, true, null),
   ('devotional', 'Reflexão bíblica', 'Devocional', 'Uma palavra para fortalecer sua fé e lembrar que Deus continua presente no meio da caminhada.', null, null, 4, true, null),
-  ('contact', 'Estamos aqui para orar por você', 'Pedido de Oração', 'Compartilhe seu pedido conosco. Nossa equipe pastoral estará intercedendo por você e sua família com cuidado, fé e discrição.', null, null, 5, true, null),
-  ('footer', null, 'Ministério Missionário', 'Assembleia de Deus', 'Uma igreja em adoração, oração e missão, anunciando o evangelho de Jesus Cristo em Duque de Caxias.', null, 6, true, '{"address":"Rua Tulipas, 23 QD 07, Parque Chuno, Jardim Primavera\nDuque de Caxias - RJ.","phone":"(21) 98637-3277","emails":["contatos@admm.com.br","pastor-reginaldo@admm.com.br"],"facebook":"https://facebook.com/assembleiadedeusministeriomissionario","instagram":"https://instagram.com/administeriomissionario"}'::jsonb)
+  ('studies', 'Aprofunde a Palavra', 'Estudos Bíblicos', 'Textos para crescer no conhecimento da Palavra de Deus, fortalecer a fé e viver o evangelho no dia a dia.', null, null, 5, true, null),
+  ('contact', 'Estamos aqui para orar por você', 'Pedido de Oração', 'Compartilhe seu pedido conosco. Nossa equipe pastoral estará intercedendo por você e sua família com cuidado, fé e discrição.', null, null, 6, true, null),
+  ('footer', null, 'Ministério Missionário', 'Assembleia de Deus', 'Uma igreja em adoração, oração e missão, anunciando o evangelho de Jesus Cristo em Duque de Caxias.', null, 7, true, '{"address":"Rua Tulipas, 23 QD 07, Parque Chuno, Jardim Primavera\nDuque de Caxias - RJ.","phone":"(21) 98637-3277","emails":["contatos@admm.com.br","pastor-reginaldo@admm.com.br"],"facebook":"https://facebook.com/assembleiadedeusministeriomissionario","instagram":"https://instagram.com/administeriomissionario"}'::jsonb)
 on conflict (section_key) do update set
   badge_label = excluded.badge_label,
   title = excluded.title,
@@ -329,6 +369,77 @@ Hoje, descanse nessa verdade: o Senhor conhece o seu caminho. Confie, ore e siga
   true
 )
 on conflict do nothing;
+
+insert into public.bible_studies (
+  title,
+  slug,
+  category_label,
+  category_slug,
+  summary,
+  content,
+  cover_image_url,
+  author_name,
+  is_featured,
+  sort_order,
+  published_at,
+  is_active
+)
+values
+  (
+    'O que significa viver pela fé',
+    'o-que-significa-viver-pela-fe',
+    'Fundamentos da Fé',
+    'fundamentos-da-fe',
+    'Um estudo introdutório sobre a fé bíblica como confiança, obediência e caminhada diária com Deus.',
+    '## Fé não é apenas sentimento
+
+A fé bíblica não depende apenas do que sentimos. Ela nasce da confiança em Deus e se manifesta em uma vida que aprende a obedecer mesmo quando nem tudo está claro.
+
+> Ora, a fé é o firme fundamento das coisas que se esperam e a prova das coisas que se não veem.
+
+### Uma caminhada diária
+
+Viver pela fé é entregar a Deus o caminho, ouvir a Palavra e permitir que ela molde decisões, relacionamentos e prioridades.
+
+- Fé envolve confiança.
+- Fé produz obediência.
+- Fé permanece mesmo nos dias difíceis.
+
+Quando caminhamos pela fé, aprendemos que Deus continua presente no processo, sustentando o coração e fortalecendo a esperança.',
+    '/logo.png',
+    'AD Ministério Missionário',
+    true,
+    1,
+    now(),
+    true
+  ),
+  (
+    'A importância da oração na vida cristã',
+    'a-importancia-da-oracao-na-vida-crista',
+    'Vida Cristã',
+    'vida-crista',
+    'Uma reflexão bíblica sobre oração como relacionamento, dependência e comunhão com o Senhor.',
+    '## Oração é comunhão
+
+A oração não é apenas uma lista de pedidos. É encontro com Deus, conversa sincera e entrega do coração diante do Pai.
+
+### Dependência do Senhor
+
+Jesus ensinou seus discípulos a orar porque uma vida espiritual saudável precisa de comunhão constante.
+
+- Ore com sinceridade.
+- Ore com fé.
+- Ore com perseverança.
+
+A oração fortalece a igreja, consola o aflito e lembra ao coração que Deus ouve os seus filhos.',
+    '/logo.png',
+    'AD Ministério Missionário',
+    false,
+    2,
+    now() - interval '1 day',
+    true
+  )
+on conflict (slug) do nothing;
 
 insert into public.gallery_photos (image_url, alt_text, album_id, album_label, is_featured, is_home_visible, sort_order, is_active)
 values

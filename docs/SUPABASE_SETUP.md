@@ -25,6 +25,7 @@ Isso cria:
 - `site_sections`
 - `service_schedules`
 - `devotionals`
+- `bible_studies`
 - `gallery_photos`
 - `prayer_requests`
 - triggers de `updated_at`
@@ -92,6 +93,16 @@ ADMM_MAIL_FROM_NAME=ADMM
 
 - `/api/upload.php`: recebe imagem WebP já compactada, valida sessão Supabase e grava em `/upload`.
 - `/api/admin-invite.php`: valida sessão, exige `role=admin`, limita 3 admins, gera senha e envia convite por e-mail.
+
+## 7.1 Estudos Bíblicos
+
+Para ativar a nova área em um banco já existente, rode:
+
+```text
+supabase/bible-studies.sql
+```
+
+Isso cria a tabela `bible_studies`, policies RLS, índices, seed inicial e a seção editável `studies`.
 
 ## 8. Storage
 

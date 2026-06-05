@@ -34,6 +34,7 @@ curl -I https://admm.com.br/
 curl -I https://admm.com.br/admin
 curl -I https://admm.com.br/galeria
 curl -I https://admm.com.br/devocionais
+curl -I https://admm.com.br/estudos-biblicos
 ```
 
 Todas devem responder `200`.

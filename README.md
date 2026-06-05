@@ -41,6 +41,8 @@ npm run build
 - `/admin`: painel administrativo
 - `/galeria`: página completa da galeria
 - `/devocionais`: página de devocionais
+- `/estudos-biblicos`: página de estudos bíblicos
+- `/estudos-biblicos/:slug`: leitura de um estudo bíblico
 
 ## Documentação
 
@@ -53,6 +55,7 @@ npm run build
 SQLs importantes:
 
 - `supabase/schema.sql`
+- `supabase/bible-studies.sql`
 - `supabase/security-hardening.sql`
 - `supabase/fix-seed-duplicates.sql`
 

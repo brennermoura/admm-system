@@ -40,6 +40,21 @@ export type DevotionalData = {
   published_at?: string | null;
 };
 
+export type BibleStudyData = {
+  id: string;
+  title: string;
+  slug: string;
+  categoryLabel: string;
+  summary: string;
+  content: string;
+  coverImageUrl: string | null;
+  authorName: string;
+  isFeatured: boolean;
+  isActive?: boolean;
+  publishedAt?: string | null;
+  sortOrder: number;
+};
+
 export type GalleryAlbum = {
   id: string;
   label: string;
@@ -110,6 +125,18 @@ export const defaultSections: Record<string, SiteSection> = {
     sort_order: 4,
     metadata: null,
   },
+  studies: {
+    section_key: "studies",
+    badge_label: "Aprofunde a Palavra",
+    title: "Estudos Bíblicos",
+    subtitle:
+      "Textos para crescer no conhecimento da Palavra de Deus, fortalecer a fé e viver o evangelho no dia a dia.",
+    content: null,
+    image_url: null,
+    is_active: true,
+    sort_order: 5,
+    metadata: null,
+  },
   contact: {
     section_key: "contact",
     badge_label: "Estamos aqui para orar por você",
@@ -119,7 +146,7 @@ export const defaultSections: Record<string, SiteSection> = {
     content: null,
     image_url: null,
     is_active: true,
-    sort_order: 5,
+    sort_order: 6,
     metadata: null,
   },
   footer: {
@@ -131,7 +158,7 @@ export const defaultSections: Record<string, SiteSection> = {
       "Uma igreja em adoração, oração e missão, anunciando o evangelho de Jesus Cristo em Duque de Caxias.",
     image_url: null,
     is_active: true,
-    sort_order: 6,
+    sort_order: 7,
     metadata: {
       address:
         "Rua Tulipas, 23 QD 07, Parque Chuno, Jardim Primavera\nDuque de Caxias - RJ.",
@@ -264,6 +291,41 @@ export const defaultAlbums: GalleryAlbum[] = [
   { id: "comunhao", label: "Comunhão" },
 ];
 
+export const defaultBibleStudies: BibleStudyData[] = [
+  {
+    id: "study-1",
+    title: "O que significa viver pela fé",
+    slug: "o-que-significa-viver-pela-fe",
+    categoryLabel: "Fundamentos da Fé",
+    summary:
+      "Um estudo introdutório sobre a fé bíblica como confiança, obediência e caminhada diária com Deus.",
+    content:
+      "## Fé não é apenas sentimento\n\nA fé bíblica não depende apenas do que sentimos. Ela nasce da confiança em Deus e se manifesta em uma vida que aprende a obedecer mesmo quando nem tudo está claro.\n\n> Ora, a fé é o firme fundamento das coisas que se esperam e a prova das coisas que se não veem.\n\n### Uma caminhada diária\n\nViver pela fé é entregar a Deus o caminho, ouvir a Palavra e permitir que ela molde decisões, relacionamentos e prioridades.\n\n- Fé envolve confiança.\n- Fé produz obediência.\n- Fé permanece mesmo nos dias difíceis.\n\nQuando caminhamos pela fé, aprendemos que Deus continua presente no processo, sustentando o coração e fortalecendo a esperança.",
+    coverImageUrl: "/logo.png",
+    authorName: "AD Ministério Missionário",
+    isFeatured: true,
+    isActive: true,
+    publishedAt: new Date().toISOString(),
+    sortOrder: 1,
+  },
+  {
+    id: "study-2",
+    title: "A importância da oração na vida cristã",
+    slug: "a-importancia-da-oracao-na-vida-crista",
+    categoryLabel: "Vida Cristã",
+    summary:
+      "Uma reflexão bíblica sobre oração como relacionamento, dependência e comunhão com o Senhor.",
+    content:
+      "## Oração é comunhão\n\nA oração não é apenas uma lista de pedidos. É encontro com Deus, conversa sincera e entrega do coração diante do Pai.\n\n### Dependência do Senhor\n\nJesus ensinou seus discípulos a orar porque uma vida espiritual saudável precisa de comunhão constante.\n\n- Ore com sinceridade.\n- Ore com fé.\n- Ore com perseverança.\n\nA oração fortalece a igreja, consola o aflito e lembra ao coração que Deus ouve os seus filhos.",
+    coverImageUrl: "/logo.png",
+    authorName: "AD Ministério Missionário",
+    isFeatured: false,
+    isActive: true,
+    publishedAt: new Date(Date.now() - 86400000).toISOString(),
+    sortOrder: 2,
+  },
+];
+
 export const defaultPhotos: GalleryPhoto[] = [
   { id: "photo-1", src: "/upload/01.jpg", alt: "Foto da galeria 1", albumId: "cultos", albumLabel: "Cultos", isFeatured: true, isHomeVisible: true, sortOrder: 1 },
   { id: "photo-2", src: "/upload/02.jpg", alt: "Foto da galeria 2", albumId: "comunhao", albumLabel: "Comunhão", isFeatured: false, isHomeVisible: true, sortOrder: 2 },
@@ -302,6 +364,21 @@ type SupabaseDevotionalRow = {
   reading_label: string | null;
   is_active: boolean;
   published_at: string | null;
+};
+
+type SupabaseBibleStudyRow = {
+  id: string;
+  title: string;
+  slug: string;
+  category_label: string | null;
+  summary: string;
+  content: string;
+  cover_image_url: string | null;
+  author_name: string | null;
+  is_featured: boolean | null;
+  is_active: boolean;
+  published_at: string | null;
+  sort_order: number | null;
 };
 
 type SupabaseGalleryPhotoRow = {
@@ -388,6 +465,34 @@ function limitUniqueDevotionals(devotionals: DevotionalData[]) {
 
     if (seenDevotionals.has(key)) return false;
     seenDevotionals.add(key);
+    return true;
+  });
+}
+
+function mapBibleStudy(row: SupabaseBibleStudyRow): BibleStudyData {
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    categoryLabel: row.category_label || "Estudo Bíblico",
+    summary: row.summary,
+    content: row.content,
+    coverImageUrl: row.cover_image_url,
+    authorName: row.author_name || "AD Ministério Missionário",
+    isFeatured: Boolean(row.is_featured),
+    isActive: row.is_active,
+    publishedAt: row.published_at,
+    sortOrder: row.sort_order || 0,
+  };
+}
+
+function limitUniqueBibleStudies(studies: BibleStudyData[]) {
+  const seenStudies = new Set<string>();
+
+  return studies.filter((study) => {
+    const key = normalizeUniqueKey(study.slug || study.title);
+    if (seenStudies.has(key)) return false;
+    seenStudies.add(key);
     return true;
   });
 }
@@ -490,6 +595,22 @@ export async function fetchDevotionals() {
     return devotionals.length ? devotionals : [defaultDevotional];
   } catch {
     return [defaultDevotional];
+  }
+}
+
+export async function fetchBibleStudies() {
+  if (!isSupabaseConfigured || isBrowserOffline()) return defaultBibleStudies;
+
+  try {
+    const rows = await listRows<SupabaseBibleStudyRow>(
+      "bible_studies",
+      "select=*&is_active=eq.true&order=is_featured.desc,published_at.desc,sort_order.asc",
+    );
+
+    const studies = limitUniqueBibleStudies(rows.map(mapBibleStudy));
+    return studies.length ? studies : defaultBibleStudies;
+  } catch {
+    return defaultBibleStudies;
   }
 }
 

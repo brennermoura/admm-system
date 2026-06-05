@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   defaultDevotional,
+  defaultBibleStudies,
   defaultPhotos,
   defaultSchedules,
   defaultSections,
+  fetchBibleStudies,
   fetchGalleryPhotos,
   fetchDevotionals,
   fetchLatestDevotional,
@@ -17,6 +19,7 @@ export const siteContentQueryKeys = {
   schedules: ["service-schedules"] as const,
   devotional: ["latest-devotional"] as const,
   devotionals: ["devotionals"] as const,
+  bibleStudies: ["bible-studies"] as const,
   photos: ["gallery-photos"] as const,
 };
 
@@ -63,6 +66,16 @@ export function useDevotionals() {
     queryFn: fetchDevotionals,
     enabled: isSupabaseConfigured,
     placeholderData: [defaultDevotional],
+    ...queryOptions,
+  });
+}
+
+export function useBibleStudies() {
+  return useQuery({
+    queryKey: siteContentQueryKeys.bibleStudies,
+    queryFn: fetchBibleStudies,
+    enabled: isSupabaseConfigured,
+    placeholderData: defaultBibleStudies,
     ...queryOptions,
   });
 }

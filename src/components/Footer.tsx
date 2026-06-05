@@ -60,6 +60,10 @@ const Footer = () => {
       href: "#devocional",
     },
     {
+      label: "Estudos",
+      href: "/estudos-biblicos",
+    },
+    {
       label: "Sobre",
       href: "#sobre",
     },

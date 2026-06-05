@@ -8,6 +8,8 @@ import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import GalleryPage from "./pages/GalleryPage";
 import DevotionalsPage from "./pages/DevotionalsPage";
+import BibleStudiesPage from "./pages/BibleStudiesPage";
+import BibleStudyArticlePage from "./pages/BibleStudyArticlePage";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +24,8 @@ const App = () => (
           <Route path="/admin" element={<Admin />} />
           <Route path="/galeria" element={<GalleryPage />} />
           <Route path="/devocionais" element={<DevotionalsPage />} />
+          <Route path="/estudos-biblicos" element={<BibleStudiesPage />} />
+          <Route path="/estudos-biblicos/:slug" element={<BibleStudyArticlePage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

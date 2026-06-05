@@ -1,8 +1,8 @@
 import type { FileText } from "lucide-react";
 
 export type RowData = Record<string, unknown> & { id?: string };
-export type AdminTab = "texts" | "schedules" | "photos" | "devotional" | "prayers" | "account";
-export type EditableSectionKey = "hero" | "events" | "gallery" | "devotional" | "contact" | "footer";
+export type AdminTab = "texts" | "schedules" | "photos" | "devotional" | "studies" | "prayers" | "account";
+export type EditableSectionKey = "hero" | "events" | "gallery" | "devotional" | "studies" | "contact" | "footer";
 
 export type SectionForm = {
   id?: string;
@@ -62,6 +62,21 @@ export type DevotionalForm = {
   reading_label: string;
   is_active: boolean;
   published_at: string;
+};
+
+export type BibleStudyForm = {
+  id?: string;
+  title: string;
+  slug: string;
+  category_label: string;
+  summary: string;
+  content: string;
+  cover_image_url: string;
+  author_name: string;
+  is_featured: boolean;
+  is_active: boolean;
+  published_at: string;
+  sort_order: number;
 };
 
 export type PrayerForm = {

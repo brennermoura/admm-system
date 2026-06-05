@@ -26,6 +26,7 @@ O site ADMM está publicado e opera com conteúdo dinâmico via Supabase. O fron
 - Página `/galeria` para visualizar fotos cadastradas.
 - Devocionais com criação, edição e exclusão no painel.
 - Página `/devocionais` como leitor, com menu dos últimos 5 textos.
+- Área local de Estudos Bíblicos criada para próxima atualização, com listagem por categoria, textos recentes, leitura individual e aba no painel.
 - Pedidos de oração recebidos e gerenciados no painel.
 - RLS reforçado com `public.is_admin()` em vez de liberar todo usuário autenticado.
 
@@ -70,6 +71,7 @@ O site ADMM está publicado e opera com conteúdo dinâmico via Supabase. O fron
 ## SQLs úteis
 
 - `supabase/schema.sql`: schema completo para setup novo.
+- `supabase/bible-studies.sql`: criação da área de Estudos Bíblicos para banco existente.
 - `supabase/security-hardening.sql`: correções de segurança/RLS.
 - `supabase/fix-seed-duplicates.sql`: limpeza geral de duplicados em horários, devocionais e fotos.
 - `supabase/fix-gallery-duplicates.sql`: limpeza antiga focada apenas em fotos.

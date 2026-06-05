@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, FileText, Images, MessageCircle, UserCog } from "lucide-react";
+import { BookOpen, CalendarDays, FileText, Images, LibraryBig, MessageCircle, UserCog } from "lucide-react";
 import type { AdminTabItem, EditableSectionKey } from "./types";
 
 export const editableSections: Array<{
@@ -10,6 +10,7 @@ export const editableSections: Array<{
   { key: "events", label: "Programação", description: "Texto antes dos horários." },
   { key: "gallery", label: "Galeria", description: "Texto antes das fotos." },
   { key: "devotional", label: "Devocional", description: "Chamada da reflexão." },
+  { key: "studies", label: "Estudos Bíblicos", description: "Capa e chamada da página de estudos." },
   { key: "contact", label: "Pedido de oração", description: "Texto do formulário." },
   { key: "footer", label: "Rodapé", description: "Texto final, endereço, telefone e redes." },
 ];
@@ -19,6 +20,7 @@ export const tabs: AdminTabItem[] = [
   { key: "schedules", label: "Horários", icon: CalendarDays },
   { key: "photos", label: "Fotos", icon: Images },
   { key: "devotional", label: "Devocional", icon: BookOpen },
+  { key: "studies", label: "Estudos", icon: LibraryBig },
   { key: "prayers", label: "Pedidos", icon: MessageCircle },
   { key: "account", label: "Conta", icon: UserCog },
 ];
