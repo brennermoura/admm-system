@@ -8,6 +8,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Devotional from "@/components/Devotional";
 import SEO from "@/components/SEO";
+import StudiesHomeSection from "@/components/studies/StudiesHomeSection";
 
 const Index = () => {
   return (
@@ -25,6 +26,7 @@ const Index = () => {
         <Gallery />
         {/* <About /> */}
         <Devotional />
+        <StudiesHomeSection />
         <Contact />
       </main>
       <Footer />

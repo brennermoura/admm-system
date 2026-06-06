@@ -104,6 +104,20 @@ supabase/bible-studies.sql
 
 Isso cria a tabela `bible_studies`, policies RLS, índices, seed inicial e a seção editável `studies`.
 
+Para testar leitura longa e lateral sticky do artigo, rode opcionalmente:
+
+```text
+supabase/seed-extra-bible-studies.sql
+```
+
+Para limpar capas antigas cadastradas como `/logo.png` e permitir o fallback visual correto do front:
+
+```text
+supabase/fix-bible-study-logo-covers.sql
+```
+
+Observação: para compartilhamento profissional em WhatsApp/Facebook, cada estudo deve ter uma `cover_image_url` real sempre que possível. Se estiver vazia, o SEO server-side usa a logo do site como imagem de fallback.
+
 ## 8. Storage
 
 O site usa `/upload` físico na hospedagem. O bucket Supabase `admm-uploads` não é necessário para o fluxo atual.

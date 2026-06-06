@@ -406,7 +406,7 @@ Viver pela fé é entregar a Deus o caminho, ouvir a Palavra e permitir que ela 
 - Fé permanece mesmo nos dias difíceis.
 
 Quando caminhamos pela fé, aprendemos que Deus continua presente no processo, sustentando o coração e fortalecendo a esperança.',
-    '/logo.png',
+    null,
     'AD Ministério Missionário',
     true,
     1,
@@ -432,7 +432,7 @@ Jesus ensinou seus discípulos a orar porque uma vida espiritual saudável preci
 - Ore com perseverança.
 
 A oração fortalece a igreja, consola o aflito e lembra ao coração que Deus ouve os seus filhos.',
-    '/logo.png',
+    null,
     'AD Ministério Missionário',
     false,
     2,

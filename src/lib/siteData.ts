@@ -301,7 +301,7 @@ export const defaultBibleStudies: BibleStudyData[] = [
       "Um estudo introdutório sobre a fé bíblica como confiança, obediência e caminhada diária com Deus.",
     content:
       "## Fé não é apenas sentimento\n\nA fé bíblica não depende apenas do que sentimos. Ela nasce da confiança em Deus e se manifesta em uma vida que aprende a obedecer mesmo quando nem tudo está claro.\n\n> Ora, a fé é o firme fundamento das coisas que se esperam e a prova das coisas que se não veem.\n\n### Uma caminhada diária\n\nViver pela fé é entregar a Deus o caminho, ouvir a Palavra e permitir que ela molde decisões, relacionamentos e prioridades.\n\n- Fé envolve confiança.\n- Fé produz obediência.\n- Fé permanece mesmo nos dias difíceis.\n\nQuando caminhamos pela fé, aprendemos que Deus continua presente no processo, sustentando o coração e fortalecendo a esperança.",
-    coverImageUrl: "/logo.png",
+    coverImageUrl: null,
     authorName: "AD Ministério Missionário",
     isFeatured: true,
     isActive: true,
@@ -317,7 +317,7 @@ export const defaultBibleStudies: BibleStudyData[] = [
       "Uma reflexão bíblica sobre oração como relacionamento, dependência e comunhão com o Senhor.",
     content:
       "## Oração é comunhão\n\nA oração não é apenas uma lista de pedidos. É encontro com Deus, conversa sincera e entrega do coração diante do Pai.\n\n### Dependência do Senhor\n\nJesus ensinou seus discípulos a orar porque uma vida espiritual saudável precisa de comunhão constante.\n\n- Ore com sinceridade.\n- Ore com fé.\n- Ore com perseverança.\n\nA oração fortalece a igreja, consola o aflito e lembra ao coração que Deus ouve os seus filhos.",
-    coverImageUrl: "/logo.png",
+    coverImageUrl: null,
     authorName: "AD Ministério Missionário",
     isFeatured: false,
     isActive: true,

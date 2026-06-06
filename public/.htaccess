@@ -3,6 +3,8 @@
   RewriteBase /
 
   RewriteRule ^index\.html$ - [L]
+  RewriteRule ^estudos-biblicos/?$ /estudos-biblicos/index.php [L,QSA]
+  RewriteRule ^estudos-biblicos/([a-z0-9-]+)/?$ /estudos-biblicos/index.php?slug=$1 [L,QSA]
 
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
